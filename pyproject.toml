@@ -12,9 +12,6 @@ src = ["src", "tests"]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008", "E501"]
 
-[tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["B101"]
-
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
