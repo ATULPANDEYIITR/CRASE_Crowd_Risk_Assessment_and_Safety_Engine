@@ -4,6 +4,8 @@ import csv
 import io
 import sqlite3
 
+from src.crase.api import _spreadsheet_safe
+
 
 def baseline_payload():
     return {
@@ -149,7 +151,7 @@ def test_audit_detects_invalid_json_payload(client):
 
 def test_csv_export_is_bounded_and_neutralizes_formula_text(client):
     payload = baseline_payload()
-    payload["event_name"] = " =HYPERLINK(\"https://invalid.example\",\"click\")"
+    payload["event_name"] = "=HYPERLINK(\"https://invalid.example\",\"click\")"
     created = client.post("/api/v1/assessments", json=payload)
     assert created.status_code == 201
 
@@ -159,9 +161,13 @@ def test_csv_export_is_bounded_and_neutralizes_formula_text(client):
     assert response.headers["x-exported-records"] == "1"
     records = list(csv.reader(io.StringIO(response.text)))
     assert records[0][0] == "assessment_id"
-    assert records[1][2].startswith("' =")
+    assert records[1][2].startswith("'=")
 
 
 def test_csv_export_rejects_unbounded_limits(client):
     response = client.get("/api/v1/exports/assessments.csv?limit=5001")
     assert response.status_code == 422
+
+
+def test_csv_neutralizes_formula_after_leading_whitespace():
+    assert _spreadsheet_safe("  =1+1") == "'  =1+1"

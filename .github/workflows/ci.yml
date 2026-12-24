@@ -41,6 +41,8 @@ jobs:
         run: ruff check .
       - name: Compile Python sources
         run: python -m compileall -q main.py src tests
+      - name: Check browser JavaScript syntax
+        run: node --check src/crase/static/app.js && node --check src/crase/static/advanced.js
       - name: Audit runtime dependencies
         run: pip-audit -r requirements.txt
 
