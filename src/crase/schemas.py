@@ -80,6 +80,70 @@ class AssessmentList(BaseModel):
     total: int
 
 
+class ScenarioDefinition(BaseModel):
+    """Stress-case adjustments applied to a validated baseline assessment."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=3, max_length=80)
+    attendance_multiplier: float = Field(default=1.0, ge=0.1, le=2.0)
+    area_multiplier: float = Field(default=1.0, ge=0.5, le=1.5)
+    entry_capacity_multiplier: float = Field(default=1.0, ge=0.25, le=2.0)
+    exit_capacity_multiplier: float = Field(default=1.0, ge=0.25, le=2.0)
+    staff_multiplier: float = Field(default=1.0, ge=0.0, le=2.0)
+    weather_risk: WeatherRisk | None = None
+    counterflow_expected: bool | None = None
+
+
+class ScenarioRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    baseline: AssessmentRequest
+    scenarios: list[ScenarioDefinition] = Field(min_length=1, max_length=8)
+
+    @model_validator(mode="after")
+    def unique_scenario_names(self) -> ScenarioRequest:
+        names = [scenario.name.casefold() for scenario in self.scenarios]
+        if len(names) != len(set(names)):
+            raise ValueError("scenario names must be unique")
+        return self
+
+
+class ScenarioResult(BaseModel):
+    name: str
+    risk_score: int = Field(ge=0, le=100)
+    risk_level: RiskLevel
+    delta_from_baseline: int
+    density_persons_per_m2: float
+    entry_utilization_pct: float
+    estimated_egress_minutes: float
+    factors: list[RiskFactor]
+    recommendations: list[str]
+
+
+class ScenarioComparison(BaseModel):
+    baseline: ScenarioResult
+    scenarios: list[ScenarioResult]
+    screening_note: str
+
+
+class AuditEvent(BaseModel):
+    sequence: int
+    created_at: datetime
+    action: Literal["assessment.created", "assessment.deleted"]
+    assessment_id: str
+    payload: dict[str, object]
+    previous_hash: str
+    event_hash: str
+
+
+class AuditTrailResponse(BaseModel):
+    verified: bool
+    total_events: int
+    head_hash: str
+    events: list[AuditEvent]
+
+
 class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     service: str = "CRASE"

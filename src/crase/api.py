@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import os
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,14 +17,30 @@ from fastapi.staticfiles import StaticFiles
 from src.crase import __version__
 from src.crase.engine import evaluate_assessment
 from src.crase.repository import AssessmentRepository
+from src.crase.scenarios import compare_scenarios
 from src.crase.schemas import (
     AssessmentList,
     AssessmentRequest,
     AssessmentResult,
+    AuditTrailResponse,
     HealthResponse,
+    ScenarioComparison,
+    ScenarioRequest,
 )
 
 STATIC_DIR = Path(__file__).parent / "static"
+
+
+def _spreadsheet_safe(value: object) -> str:
+    """Prevent CSV formula execution when text is opened in spreadsheet software."""
+
+    text = str(value)
+    formula_candidate = text.lstrip(" \t\r\n")
+    if text.startswith(("=", "+", "-", "@", "\t", "\r", "\n")) or formula_candidate.startswith(
+        ("=", "+", "-", "@")
+    ):
+        return "'" + text
+    return text
 
 
 def create_app(repository: AssessmentRepository | None = None) -> FastAPI:
@@ -34,7 +52,10 @@ def create_app(repository: AssessmentRepository | None = None) -> FastAPI:
 
     application = FastAPI(
         title="CRASE | Crowd Risk Assessment and Safety Engine",
-        description="Explainable crowd-risk screening and assessment history.",
+        description=(
+            "Explainable crowd-risk screening, bounded what-if analysis, "
+            "assessment history and a tamper-evident audit chain."
+        ),
         version=__version__,
         docs_url="/api/docs",
         redoc_url=None,
@@ -98,6 +119,93 @@ def create_app(repository: AssessmentRepository | None = None) -> FastAPI:
     ) -> AssessmentList:
         items, total = store.list(limit=limit)
         return AssessmentList(items=items, total=total)
+
+    @application.get(
+        "/api/v1/exports/assessments.csv",
+        tags=["exports"],
+        responses={200: {"content": {"text/csv": {}}}},
+    )
+    def export_assessments(
+        limit: int = Query(default=1000, ge=1, le=5000),
+        store: AssessmentRepository = Depends(get_repository),
+    ) -> Response:
+        """Download a bounded CSV export with spreadsheet-formula protection."""
+
+        items, total = store.list(limit=limit)
+        buffer = io.StringIO(newline="")
+        output = csv.writer(buffer)
+        output.writerow(
+            [
+                "assessment_id",
+                "created_at_utc",
+                "event_name",
+                "event_type",
+                "expected_attendees",
+                "venue_area_m2",
+                "density_persons_per_m2",
+                "entry_utilization_pct",
+                "nominal_egress_minutes",
+                "risk_score",
+                "risk_level",
+                "recommendations",
+            ]
+        )
+        for item in items:
+            output.writerow(
+                [
+                    item.id,
+                    item.created_at.isoformat(),
+                    _spreadsheet_safe(item.event_name),
+                    item.event_type,
+                    item.expected_attendees,
+                    item.venue_area_m2,
+                    item.density_persons_per_m2,
+                    item.entry_utilization_pct,
+                    item.estimated_egress_minutes,
+                    item.risk_score,
+                    item.risk_level,
+                    _spreadsheet_safe(" | ".join(item.recommendations)),
+                ]
+            )
+        return Response(
+            content=buffer.getvalue(),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": 'attachment; filename="crase-assessments.csv"',
+                "X-Exported-Records": str(len(items)),
+                "X-Total-Records": str(total),
+            },
+        )
+
+    @application.get(
+        "/api/v1/audit",
+        response_model=AuditTrailResponse,
+        tags=["audit"],
+    )
+    def audit_trail(
+        limit: int = Query(default=50, ge=1, le=500),
+        store: AssessmentRepository = Depends(get_repository),
+    ) -> AuditTrailResponse:
+        events, total, head_hash, verified = store.audit(limit=limit)
+        return AuditTrailResponse(
+            verified=verified,
+            total_events=total,
+            head_hash=head_hash,
+            events=events,
+        )
+
+    @application.post(
+        "/api/v1/scenarios/compare",
+        response_model=ScenarioComparison,
+        tags=["scenario analysis"],
+    )
+    def compare(
+        payload: ScenarioRequest,
+    ) -> ScenarioComparison:
+        try:
+            return compare_scenarios(payload)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
 
     @application.get(
         "/api/v1/assessments/{assessment_id}",

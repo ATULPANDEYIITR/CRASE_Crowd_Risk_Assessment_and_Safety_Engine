@@ -20,6 +20,10 @@ statutory capacity calculator, or a substitute for competent safety advice.
 - [x] Document local setup, configuration, API, model assumptions and deployment.
 - [x] Add CI for linting, tests, compilation and container builds.
 - [x] Add a non-root container and persistent volume configuration.
+- [x] Add deterministic scenario stress testing with bounded inputs and baseline deltas.
+- [x] Add transactional SHA-256 hash-linked audit events and full-chain verification.
+- [x] Add bounded CSV exports with spreadsheet formula-injection protection.
+- [x] Add dashboard controls for scenario comparisons, audit verification and exports.
 - [ ] Verify a fresh Git clone/install/build/run using a network-enabled clean environment.
 - [ ] Observe the first GitHub Actions result after the changes are pushed.
 - [ ] Create the requested `backup-before-agent` tag when a tag-write mechanism is available.
@@ -32,6 +36,7 @@ statutory capacity calculator, or a substitute for competent safety advice.
 3. **Operator experience:** responsive dashboard, live result panel, assessment history and accessible interaction.
 4. **Engineering quality:** integration tests, security headers, lint/CI, dependency policy and container build.
 5. **Operational handoff:** deployment instructions, model caveats, progress log and release verification.
+6. **Advanced operations:** what-if stress testing, tamper-evident event history and controlled data export.
 
 ## Decisions and assumptions
 

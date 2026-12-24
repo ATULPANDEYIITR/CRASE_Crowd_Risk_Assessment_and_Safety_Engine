@@ -13,7 +13,9 @@ Please do not publish exploit details, event plans, attendee records or database
 - CRASE 1.0 is a single-installation decision-support application and does not implement user authentication, authorization, tenant separation or audit-log immutability.
 - The Compose configuration binds the service to loopback by default. Keep it behind a trusted access boundary.
 - Before making the application reachable by other users, add an authenticated identity-aware reverse proxy, TLS, network restrictions, backups and an operational access policy.
-- Assessment data is stored in a local SQLite file. The application does not encrypt that file. Protect the host, volume, backups and filesystem permissions.
+- Assessment data and the hash-linked audit history are stored in a local SQLite file. The application does not encrypt that file. Protect the host, volume, backups and filesystem permissions.
+- The SHA-256 audit chain detects accidental or unsophisticated record changes; it is not immutable or non-repudiable against an administrator who can rewrite the database. Export or copy audit records to a separately controlled system for stronger assurance.
+- CSV exports are bounded and neutralize leading spreadsheet formula characters. Treat exported records as operationally sensitive data.
 - Do not enter names, contact details, health data or other personal information into event names or records.
 - Keep environment files, databases, exports and backups out of version control.
 - Review dependency-audit and container-scan findings before each production rollout.

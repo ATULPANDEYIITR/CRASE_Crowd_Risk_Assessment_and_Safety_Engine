@@ -33,12 +33,15 @@ The native Python process does not load a `.env` file automatically. Export vari
 
 - `GET /api/health` returns service status and version.
 - `GET /api/docs` exposes the interactive API schema.
+- `POST /api/v1/scenarios/compare` compares up to eight what-if cases with a validated baseline.
+- `GET /api/v1/audit` verifies the complete SHA-256 audit chain and returns the latest events.
+- `GET /api/v1/exports/assessments.csv?limit=1000` exports up to 5,000 recent assessment rows.
 - Inspect application logs for startup or database errors. Do not log event attendee lists or sensitive personal information.
 - Confirm the SQLite volume is mounted and writable when records do not persist.
 
 ## Backup and restore
 
-Stop the service or take a consistent SQLite backup using SQLite's backup facilities. Protect backup files with the same access controls as the primary database. Restore by placing the file at the configured database path with correct ownership before starting CRASE.
+Stop the service or take a consistent SQLite backup using SQLite's backup facilities. The database includes both assessment records and audit events; retain both together. Protect backup files with the same access controls as the primary database. Restore by placing the file at the configured database path with correct ownership before starting CRASE. Run `GET /api/v1/audit` after restore and investigate any integrity warning.
 
 ## Production checklist
 

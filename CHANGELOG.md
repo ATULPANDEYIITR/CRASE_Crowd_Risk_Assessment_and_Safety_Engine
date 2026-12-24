@@ -2,6 +2,17 @@
 
 All notable changes to CRASE are documented here.
 
+## [1.1.0] - 2026-12-24
+
+### Added
+- Baseline-relative stress testing for up to eight named scenarios.
+- Bounded modifiers for attendance, area, entry/exit throughput, staffing, weather and counterflow.
+- Transactional SHA-256 hash-linked audit events for assessment creation and deletion.
+- Full-chain audit verification endpoint and dashboard control.
+- Bounded CSV export with spreadsheet-formula neutralization.
+- Dashboard stress-test comparisons and CSV export action.
+- Advanced scenario, integrity and export integration tests.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

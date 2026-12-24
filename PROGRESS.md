@@ -40,3 +40,27 @@
 4. Create the requested backup tag only when a tag-write mechanism is available.
 5. Add authentication and operational controls before any shared or internet-facing deployment.
 6. Tag a release only after all remaining definition-of-done checks are verified.
+
+## Advanced development — 2026-12-24
+
+### Implemented in the working change set
+- Added baseline-relative stress testing for up to eight scenarios. Each scenario has bounded multipliers for attendance, usable area, entry/exit throughput and staffing, plus optional weather and counterflow changes.
+- Added request revalidation after scenario multipliers so derived values cannot bypass the original input limits.
+- Added SHA-256 hash-linked audit events for assessment creation and deletion, written in the same SQLite transaction as the data change.
+- Added a full-chain audit verification API and an audit check in the operator dashboard.
+- Added bounded CSV export (maximum 5,000 records) and leading-formula-character neutralization for text cells.
+- Added dashboard scenario comparison cards and CSV download action.
+- Added advanced API tests for comparison deltas, duplicate names, derived-input bounds, create/delete audit events, tampering detection and CSV formula injection.
+- Updated README, architecture, operations and security documentation, plan and changelog.
+
+### Safety and design boundaries
+- Scenario cases are sensitivity checks, not probabilistic forecasts or evacuation simulations.
+- The audit chain is tamper-evident, not immutable or non-repudiable against a database administrator with write access.
+- CSV export contains operational event information and must be protected accordingly.
+- No external services, paid dependencies or new application dependencies were introduced.
+
+### Verification pending
+- Run the expanded Python test suite and Ruff in GitHub Actions after the feature commit.
+- Run JavaScript syntax validation for the new dashboard module.
+- Re-check the audit-chain and scenario endpoints through live HTTP requests.
+- Review the final push and CI job conclusions before marking the advanced milestone complete.

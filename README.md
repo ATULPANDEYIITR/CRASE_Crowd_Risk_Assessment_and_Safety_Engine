@@ -10,6 +10,9 @@ CRASE is an explainable crowd-risk screening application for event and venue pla
 - Screens estimated crowd density, peak arrival pressure, nominal exit throughput, staffing, preparedness, weather and selected crowd-movement factors.
 - Returns a bounded score from 0 to 100, risk band, transparent contributing factors and recommended actions.
 - Stores a complete validated input snapshot alongside each result in SQLite.
+- Compares up to eight what-if scenarios against a baseline using bounded attendance, area, throughput, staffing and operating-condition adjustments.
+- Records assessment creation and deletion in a SHA-256 hash-linked audit chain and exposes full-chain integrity verification.
+- Exports up to 5,000 recent assessments as CSV with spreadsheet formula-injection neutralization.
 - Provides assessment creation, listing, retrieval and deletion through a JSON API.
 - Includes a responsive operator dashboard, health endpoint, API documentation, tests, CI and container configuration.
 
@@ -87,6 +90,9 @@ When setting `CRASE_ALLOWED_HOSTS`, include each hostname users send in the HTTP
 | POST | `/api/v1/assessments` | Create and persist an assessment |
 | GET | `/api/v1/assessments?limit=20` | List recent assessments (limit 1–100) |
 | GET | `/api/v1/assessments/{id}` | Retrieve one assessment |
+| POST | `/api/v1/scenarios/compare` | Compare a baseline with up to eight validated stress scenarios |
+| GET | `/api/v1/audit?limit=50` | Verify and inspect the hash-linked audit history |
+| GET | `/api/v1/exports/assessments.csv?limit=1000` | Export recent assessment records as spreadsheet-safe CSV |
 | DELETE | `/api/v1/assessments/{id}` | Delete one assessment |
 | GET | `/api/docs` | OpenAPI / Swagger UI |
 
@@ -121,6 +127,22 @@ Example request:
 
 A successful creation returns HTTP 201 and includes an identifier, UTC timestamp, validated input snapshot, score, risk band, factors and recommendations. Invalid values return HTTP 422; missing records return HTTP 404.
 
+## Advanced analysis, audit and export
+
+### Scenario stress testing
+
+Use `POST /api/v1/scenarios/compare` to calculate a baseline and one to eight named what-if cases without changing saved assessment records. Each case may adjust attendance, usable area, aggregate entry capacity, aggregate exit capacity, staffing, weather and counterflow. Multipliers are bounded by the request schema. The response shows each case's screening score, risk band, delta from baseline, density, ingress utilization, nominal egress ratio, contributing factors and recommended actions. A scenario that moves any derived input outside the validated baseline range is rejected with HTTP 422.
+
+Scenarios are deterministic sensitivity checks. They are not forecasts, probability estimates or an evacuation simulation.
+
+### Audit chain
+
+Every successful assessment creation and deletion appends an audit event in the same SQLite transaction as the underlying data change. Each event is hashed with SHA-256 using the previous event hash and a canonical JSON payload. `GET /api/v1/audit` verifies the entire chain and returns the latest events. A failed verification is an integrity warning. This is tamper-evident logging, not immutable storage: an administrator able to rewrite the database can also rewrite the chain. Preserve database backups and restrict host access.
+
+### CSV export
+
+`GET /api/v1/exports/assessments.csv?limit=1000` exports up to 5,000 recent records. Text cells beginning with spreadsheet formula characters are prefixed to prevent formula execution when opened in common spreadsheet software. The endpoint reports exported and total record counts in response headers.
+
 ## Scoring assumptions and interpretation
 
 The engine is deterministic and the output includes the non-zero scoring factors. Key assumptions:
@@ -140,7 +162,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for components, request flow, p
 
 ## Security and deployment
 
-The API has strict request schemas, parameterized SQL, optional host validation and browser security headers. The Compose example binds only to loopback. CRASE 1.0 does not include application authentication, authorization, multi-tenant isolation, encryption at rest or immutable audit logging. Assessment records can contain operationally sensitive event information.
+The API has strict request schemas, parameterized SQL, optional host validation and browser security headers. The Compose example binds only to loopback. CRASE does not include application authentication, authorization, multi-tenant isolation, encryption at rest or immutable audit storage. Assessment creation and deletion are written to a SHA-256 hash-linked, tamper-evident chain, but a database administrator can rewrite the database and its hashes. Assessment records can contain operationally sensitive event information.
 
 Do not expose this installation directly to the internet or shared users. Before remote deployment, put it behind an authenticated identity-aware reverse proxy with TLS and network controls, define retention and access policies, and protect the host, database and backups. See [SECURITY.md](SECURITY.md).
 

@@ -27,6 +27,7 @@ Browser dashboard (HTML / CSS / JavaScript)
 - `main.py`: Uvicorn entry point and ASGI application export.
 - `src/crase/schemas.py`: Pydantic request and response contracts, enumerations and bounds.
 - `src/crase/engine.py`: pure deterministic calculation of screening factors, score and suggested actions.
+- `src/crase/scenarios.py`: validated what-if transformations and baseline-relative comparison results.
 - `src/crase/repository.py`: SQLite data access with parameterized statements and serialized assessment snapshots.
 - `src/crase/api.py`: application factory, HTTP endpoints, security headers, optional host validation and static asset routing.
 - `src/crase/static/`: accessible form and result dashboard.
@@ -38,12 +39,15 @@ Browser dashboard (HTML / CSS / JavaScript)
 2. The engine calculates crowd density, a peak-arrival throughput ratio and a nominal exit-throughput duration.
 3. The engine applies documented deterministic point contributions and caps the screening score at 100.
 4. The API creates an identifier and UTC timestamp and embeds the full validated input snapshot.
-5. The repository stores the record in SQLite and returns the same result to the caller.
+5. The repository stores the record and appends a linked audit event in one SQLite transaction.
 6. The dashboard renders user-controlled text through DOM text nodes, not HTML string interpolation.
+7. Scenario analysis applies bounded multipliers to a validated baseline and evaluates each derived request without persisting a new assessment.
 
 ## Persistence
 
-SQLite is used to keep the initial deployment self-contained. Records include the entire validated request, result, contributing factors and recommendations. This supports traceability, but it is not an immutable audit ledger. The database file and backups must be protected by host-level controls.
+SQLite is used to keep the deployment self-contained. Assessment records include the entire validated request, result, contributing factors and recommendations.
+
+Each create/delete operation appends an event in the same transaction. Its digest is SHA-256 over the previous digest concatenated with canonical JSON for the event payload. The API recomputes the full chain when reporting integrity. This detects edits, missing links and accidental corruption, but is not immutable against an administrator who can replace both database rows and digests. The database file and backups must be protected by host-level controls.
 
 ## Model boundaries
 
