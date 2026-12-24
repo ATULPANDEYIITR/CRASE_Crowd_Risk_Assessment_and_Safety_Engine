@@ -64,3 +64,7 @@
 - Run JavaScript syntax validation for the new dashboard module.
 - Re-check the audit-chain and scenario endpoints through live HTTP requests.
 - Review the final push and CI job conclusions before marking the advanced milestone complete.
+
+### Release consistency
+- Aligned the package/API version, entry-point test and dashboard labels to version 1.1.0 to match CHANGELOG.md.
+- Final CI for the release candidate is queued; no green run is claimed until it completes.

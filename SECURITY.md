@@ -10,7 +10,7 @@ Please do not publish exploit details, event plans, attendee records or database
 
 ## Deployment security boundaries
 
-- CRASE 1.0 is a single-installation decision-support application and does not implement user authentication, authorization, tenant separation or audit-log immutability.
+- CRASE 1.1 is a single-installation decision-support application and does not implement user authentication, authorization, tenant separation or audit-log immutability.
 - The Compose configuration binds the service to loopback by default. Keep it behind a trusted access boundary.
 - Before making the application reachable by other users, add an authenticated identity-aware reverse proxy, TLS, network restrictions, backups and an operational access policy.
 - Assessment data and the hash-linked audit history are stored in a local SQLite file. The application does not encrypt that file. Protect the host, volume, backups and filesystem permissions.
