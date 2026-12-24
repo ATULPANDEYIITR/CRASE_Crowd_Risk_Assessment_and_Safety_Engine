@@ -1,18 +1,15 @@
 # Operating system
 .DS_Store
 Thumbs.db
-
 # IDE
 .vscode/
 .idea/
-
 # Logs
 *.log
-
 # Environment files
 .env
 .env.*
-
+!.env.example
 # Python
 .venv/
 venv/
@@ -26,6 +23,10 @@ htmlcov/
 *.egg-info/
 dist/
 build/
-
+# Runtime data and local databases
+data/
+*.sqlite
+*.sqlite3
+*.db
 # Jupyter
 .ipynb_checkpoints/

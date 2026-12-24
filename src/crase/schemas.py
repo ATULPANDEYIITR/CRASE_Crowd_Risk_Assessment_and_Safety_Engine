@@ -40,7 +40,7 @@ class AssessmentRequest(BaseModel):
     counterflow_expected: bool = False
 
     @model_validator(mode="after")
-    def validate_staffing(self) -> "AssessmentRequest":
+    def validate_staffing(self) -> AssessmentRequest:
         if self.trained_safety_staff > self.on_site_staff:
             raise ValueError("trained_safety_staff cannot exceed on_site_staff")
         return self
