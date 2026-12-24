@@ -1,10 +1,10 @@
-"""
-CRASE_Crowd_Risk_Assessment_and_Safety_Engine
-"""
+"""CRASE application entry point."""
 
-def main():
-    print("Project initialized successfully.")
+from src.crase.api import app
 
+__all__ = ["app"]
 
 if __name__ == "__main__":
-    main()
+    import uvicorn
+
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)

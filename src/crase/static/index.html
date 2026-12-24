@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a101b">
+  <meta name="description" content="CRASE crowd risk screening and operational readiness dashboard.">
+  <title>CRASE | Crowd Safety Intelligence</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#overview"><span class="brand-mark">C</span><span><b>CRASE</b><small>SAFETY INTELLIGENCE</small></span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav>
+        <a class="nav-link active" href="#overview">◫ <span>Overview</span></a>
+        <a class="nav-link" href="#assessment">⌁ <span>New assessment</span></a>
+        <a class="nav-link" href="#history">▤ <span>Assessment history</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="service-card"><i></i><span><b>Screening engine online</b><small>Local service · v1.0.0</small></span></div>
+        <small>CRASE / FIELD OPERATIONS<br>DECISION SUPPORT SYSTEM</small>
+      </div>
+    </aside>
+    <main class="main" id="overview">
+      <header class="topbar">
+        <div class="crumb">WORKSPACE <span>/</span> <b>OVERVIEW</b></div>
+        <div class="topbar-right"><span id="service-status" class="service-state"><i></i> SYSTEM OPERATIONAL</span><time id="today-label"></time></div>
+      </header>
+      <section class="hero">
+        <div><div class="eyebrow">CROWD SAFETY / COMMAND OVERVIEW</div><h1>Situational <em>readiness.</em></h1><p>An explainable view of crowd pressure, access capacity and event preparedness.</p></div>
+        <a class="button primary" href="#assessment">＋ Create assessment</a>
+      </section>
+      <section class="metrics" aria-label="Assessment metrics">
+        <article class="metric"><div>TOTAL ASSESSMENTS <span>▤</span></div><strong id="metric-total">—</strong><small>Saved screening records</small></article>
+        <article class="metric"><div>HIGH / CRITICAL <span class="amber">↗</span></div><strong id="metric-alerts">—</strong><small>Within latest 20 saved runs</small></article>
+        <article class="metric"><div>LATEST RISK LEVEL <span>◉</span></div><strong id="metric-latest" class="word">Awaiting data</strong><small id="metric-latest-note">Run your first assessment</small></article>
+        <article class="metric accent"><div>ASSESSMENT ENGINE <span>✳</span></div><strong class="word">Explainable</strong><small>Rules-based · transparent factors</small></article>
+      </section>
+      <section class="workspace" id="assessment">
+        <article class="panel form-panel">
+          <div class="panel-heading"><div><label>01 / INPUT PARAMETERS</label><h2>Event assessment</h2><p>Describe the planned operating conditions.</p></div><span class="tag">NEW RUN</span></div>
+          <form id="assessment-form">
+            <div class="form-section"><span>01</span> EVENT PROFILE</div>
+            <div class="fields">
+              <label class="field wide">Event name<input name="event_name" minlength="3" maxlength="120" value="City Arena Evening Event" required><small>Use a clear event or venue identifier.</small></label>
+              <label class="field">Event type<select name="event_type"><option value="concert">Concert / live event</option><option value="sports">Sports</option><option value="religious">Religious gathering</option><option value="civic">Civic / public event</option><option value="transport">Transport hub</option><option value="other">Other</option></select></label>
+              <label class="field">Crowd profile<select name="crowd_profile"><option value="general">General</option><option value="family">Family-oriented</option><option value="mixed_age">Mixed age groups</option><option value="high_energy">High-energy crowd</option><option value="accessibility_needs">Accessibility needs</option></select></label>
+            </div>
+            <div class="form-section"><span>02</span> CAPACITY & FLOW</div>
+            <div class="fields">
+              <label class="field">Expected attendance<input name="expected_attendees" type="number" min="1" max="500000" step="1" value="8000" required><small>People expected on site.</small></label>
+              <label class="field">Usable area (m²)<input name="venue_area_m2" type="number" min=".1" max="10000000" step=".1" value="4800" required><small>Net public crowd area.</small></label>
+              <label class="field">Entry points<input name="entry_points" type="number" min="1" max="500" value="4" required></label>
+              <label class="field">Exit points<input name="exit_points" type="number" min="1" max="500" value="6" required></label>
+              <label class="field">Entry capacity / min<input name="entry_capacity_persons_per_minute" type="number" min=".1" max="100000" step=".1" value="180" required><small>Aggregate stated throughput.</small></label>
+              <label class="field">Exit capacity / min<input name="exit_capacity_persons_per_minute" type="number" min=".1" max="100000" step=".1" value="300" required><small>Aggregate stated throughput.</small></label>
+              <label class="field wide">Share arriving in busiest 30 minutes <output id="peak-output">45%</output><input id="peak-range" name="peak_arrival_share" type="range" min="5" max="100" step="5" value="45"><small>Planning assumption; replace with measured arrival profiles when available.</small></label>
+            </div>
+            <div class="form-section"><span>03</span> PEOPLE & PREPAREDNESS</div>
+            <div class="fields">
+              <label class="field">On-site staff<input name="on_site_staff" type="number" min="0" max="20000" value="70" required></label>
+              <label class="field">Trained safety staff<input name="trained_safety_staff" type="number" min="0" max="20000" value="30" required></label>
+              <label class="field">PA coverage (%)<input name="public_address_coverage_pct" type="number" min="0" max="100" value="90" required></label>
+              <label class="field">Weather exposure<select name="weather_risk"><option value="none">No material concern</option><option value="moderate">Moderate</option><option value="severe">Severe</option></select></label>
+            </div>
+            <div class="checks">
+              <label><input name="first_aid_team_present" type="checkbox" checked><span><b>First-aid team present</b><small>Medical support on site</small></span></label>
+              <label><input name="emergency_plan_reviewed" type="checkbox" checked><span><b>Emergency plan reviewed</b><small>Roles and escalation checked</small></span></label>
+              <label><input name="accessibility_plan_ready" type="checkbox" checked><span><b>Accessibility plan ready</b><small>Accessible routes and support</small></span></label>
+              <label><input name="counterflow_expected" type="checkbox"><span><b>Counterflow expected</b><small>Opposing crowd movement</small></span></label>
+              <label><input name="alcohol_present" type="checkbox"><span><b>Alcohol service present</b><small>Welfare and safeguarding factor</small></span></label>
+              <label><input name="prior_crowd_incidents" type="checkbox"><span><b>Previous crowd incidents</b><small>At event or venue</small></span></label>
+            </div>
+            <div class="form-actions"><button class="button primary" type="submit" id="run-button">◈ Run risk assessment <span>→</span></button><button class="button quiet" type="reset">Reset form</button><small>Inputs are saved locally to the configured database.</small></div>
+            <p id="form-feedback" class="feedback" role="alert" aria-live="polite"></p>
+          </form>
+        </article>
+        <aside class="right-column">
+          <article class="panel result-panel" aria-live="polite">
+            <div class="panel-heading"><div><label>02 / LIVE OUTPUT</label><h2>Risk intelligence</h2><p>Run an assessment to generate the screening result.</p></div><i class="online-dot"></i></div>
+            <div class="risk-display" id="risk-display">
+              <div class="score-orbit"><div><strong id="risk-score">—</strong><small>OF 100</small></div></div>
+              <div><small class="overline">CURRENT RISK</small><h3 id="risk-level">Not assessed</h3><small id="risk-context">Awaiting event parameters</small></div>
+            </div>
+            <div class="meter"><div><span>SCREENING INDEX</span><b id="risk-meter-value">0 / 100</b></div><div class="meter-track"><i id="risk-meter-fill"></i></div><small><span>LOW</span><span>GUARDED</span><span>HIGH</span><span>CRITICAL</span></small></div>
+            <div class="signals">
+              <div><small>EST. DENSITY</small><b id="result-density">—</b><span>persons / m²</span></div>
+              <div><small>ENTRY UTILIZATION</small><b id="result-entry">—</b><span>of stated throughput</span></div>
+              <div><small>NOMINAL EGRESS</small><b id="result-egress">—</b><span>minutes · see caveat</span></div>
+              <div><small>ATTENDANCE</small><b id="result-attendance">—</b><span>expected people</span></div>
+            </div>
+            <div id="result-placeholder" class="placeholder"><b>⌁</b><strong>Awaiting assessment data</strong><p>Your risk profile and action plan will appear here.</p></div>
+            <div id="result-content" class="result-content hidden">
+              <div class="subhead"><b>CONTRIBUTING FACTORS</b><span id="factor-count">0 signals</span></div>
+              <div id="factor-list" class="factor-list"></div>
+              <div class="subhead next"><b>RECOMMENDED ACTIONS</b></div>
+              <ol id="recommendation-list"></ol>
+              <div class="caveat"><b>SCREENING CONTEXT</b><p id="screening-note"></p></div>
+            </div>
+          </article>
+          <aside class="notice"><b>i</b><div><strong>Decision support, not certification</strong><p>CRASE is a screening aid. Validate venue geometry, local requirements and operating controls with a competent event-safety professional.</p></div></aside>
+        </aside>
+      </section>
+      <section class="panel history-panel" id="history">
+        <div class="panel-heading"><div><label>03 / OPERATIONAL RECORD</label><h2>Assessment history</h2><p>Previously saved screening runs on this installation.</p></div><button class="button secondary" id="refresh-history" type="button">↻ Refresh records</button></div>
+        <div class="table-wrap"><table><thead><tr><th>EVENT / VENUE</th><th>ATTENDANCE</th><th>DENSITY</th><th>RISK SCORE</th><th>LEVEL</th><th>CREATED</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="history-body"><tr><td colspan="7" class="empty">No assessments saved yet. Start with an event profile above.</td></tr></tbody></table></div>
+      </section>
+      <footer><span>CRASE · CROWD RISK ASSESSMENT & SAFETY ENGINE</span><span>MODEL VERSION 1.0.0 · SCREENING ONLY</span></footer>
+    </main>
+  </div>
+</body>
+</html>
