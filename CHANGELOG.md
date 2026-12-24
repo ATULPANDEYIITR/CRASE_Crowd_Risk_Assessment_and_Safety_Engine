@@ -10,7 +10,7 @@ All notable changes to CRASE are documented here.
 - Input validation, score bounds, factor explanations and event-specific recommended actions.
 - SQLite persistence with a complete copy of the input conditions on each assessment.
 - Responsive browser dashboard with event form, result panel and saved assessment history.
-- Health endpoint and API documentation at \`/api/docs\`.
+- Health endpoint and API documentation at `/api/docs`.
 - Unit and API integration tests.
 - CI, dependency update configuration, a non-root Docker image and Compose deployment.
 - Architecture, operating, security and model-assumption documentation.

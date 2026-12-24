@@ -4,7 +4,7 @@
 
 CRASE is a single-service application with a browser dashboard, JSON API, deterministic Python screening engine and SQLite persistence.
 
-\`\`\`text
+```text
 Browser dashboard (HTML / CSS / JavaScript)
               |
               | same-origin HTTP
@@ -20,17 +20,17 @@ Browser dashboard (HTML / CSS / JavaScript)
                |
                v
         SQLite repository
-\`\`\`
+```
 
 ## Components
 
-- \`main.py\`: Uvicorn entry point and ASGI application export.
-- \`src/crase/schemas.py\`: Pydantic request and response contracts, enumerations and bounds.
-- \`src/crase/engine.py\`: pure deterministic calculation of screening factors, score and suggested actions.
-- \`src/crase/repository.py\`: SQLite data access with parameterized statements and serialized assessment snapshots.
-- \`src/crase/api.py\`: application factory, HTTP endpoints, security headers, optional host validation and static asset routing.
-- \`src/crase/static/\`: accessible form and result dashboard.
-- \`tests/\`: engine, API, application-entry and persistence coverage.
+- `main.py`: Uvicorn entry point and ASGI application export.
+- `src/crase/schemas.py`: Pydantic request and response contracts, enumerations and bounds.
+- `src/crase/engine.py`: pure deterministic calculation of screening factors, score and suggested actions.
+- `src/crase/repository.py`: SQLite data access with parameterized statements and serialized assessment snapshots.
+- `src/crase/api.py`: application factory, HTTP endpoints, security headers, optional host validation and static asset routing.
+- `src/crase/static/`: accessible form and result dashboard.
+- `tests/`: engine, API, application-entry and persistence coverage.
 
 ## Request lifecycle
 

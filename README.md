@@ -28,16 +28,16 @@ The score is capped at 100. Bands describe only CRASE's internal screening outpu
 
 Requirements: Python 3.12 or 3.13.
 
-\`\`\`powershell
+```powershell
 py -3.12 -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 $env:CRASE_DATABASE_PATH = "data/crase.sqlite3"
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
-\`\`\`
+```
 
-On macOS or Linux, use \`python3 -m venv .venv\`, activate with \`source .venv/bin/activate\`, then export \`CRASE_DATABASE_PATH=data/crase.sqlite3\`.
+On macOS or Linux, use `python3 -m venv .venv`, activate with `source .venv/bin/activate`, then export `CRASE_DATABASE_PATH=data/crase.sqlite3`.
 
 Open:
 
@@ -45,56 +45,56 @@ Open:
 - API reference: [http://127.0.0.1:8000/api/docs](http://127.0.0.1:8000/api/docs)
 - Health: [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
 
-The database directory is created automatically. The native process reads configuration from environment variables; it does not load \`.env\` automatically.
+The database directory is created automatically. The native process reads configuration from environment variables; it does not load `.env` automatically.
 
 ## Development and tests
 
-\`\`\`powershell
+```powershell
 python -m pip install -r requirements-dev.txt
 python -m pytest
 ruff check .
 python -m compileall -q main.py src tests
-\`\`\`
+```
 
 The test suite covers risk calculations and thresholds, validation boundaries, API responses, HTTP error handling, the dashboard route, and persistence across repository restarts.
 
 ## Docker Compose
 
-\`\`\`powershell
+```powershell
 Copy-Item .env.example .env
 docker compose up --build -d
 docker compose ps
 docker compose logs -f crase
-\`\`\`
+```
 
-The dashboard is available at [http://127.0.0.1:8000](http://127.0.0.1:8000). Compose binds to loopback and stores SQLite data in the named \`crase-data\` volume. Stop the service with \`docker compose down\`; the volume is retained. The example environment variables are in [\`.env.example\`](.env.example).
+The dashboard is available at [http://127.0.0.1:8000](http://127.0.0.1:8000). Compose binds to loopback and stores SQLite data in the named `crase-data` volume. Stop the service with `docker compose down`; the volume is retained. The example environment variables are in [`.env.example`](.env.example).
 
 ## Configuration
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| \`CRASE_DATABASE_PATH\` | \`data/crase.sqlite3\` | SQLite database location |
-| \`CRASE_ALLOWED_HOSTS\` | Unrestricted if unset | Optional comma-separated host allow list |
-| \`CRASE_PORT\` | \`8000\` | Host port exposed by Compose |
+| `CRASE_DATABASE_PATH` | `data/crase.sqlite3` | SQLite database location |
+| `CRASE_ALLOWED_HOSTS` | Unrestricted if unset | Optional comma-separated host allow list |
+| `CRASE_PORT` | `8000` | Host port exposed by Compose |
 
-When setting \`CRASE_ALLOWED_HOSTS\`, include each hostname users send in the HTTP Host header. Keep the Compose loopback binding unless a secured reverse proxy is configured.
+When setting `CRASE_ALLOWED_HOSTS`, include each hostname users send in the HTTP Host header. Keep the Compose loopback binding unless a secured reverse proxy is configured.
 
 ## API
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | \`/api/health\` | Liveness and version |
-| POST | \`/api/v1/assessments\` | Create and persist an assessment |
-| GET | \`/api/v1/assessments?limit=20\` | List recent assessments (limit 1–100) |
-| GET | \`/api/v1/assessments/{id}\` | Retrieve one assessment |
-| DELETE | \`/api/v1/assessments/{id}\` | Delete one assessment |
-| GET | \`/api/docs\` | OpenAPI / Swagger UI |
+| GET | `/api/health` | Liveness and version |
+| POST | `/api/v1/assessments` | Create and persist an assessment |
+| GET | `/api/v1/assessments?limit=20` | List recent assessments (limit 1–100) |
+| GET | `/api/v1/assessments/{id}` | Retrieve one assessment |
+| DELETE | `/api/v1/assessments/{id}` | Delete one assessment |
+| GET | `/api/docs` | OpenAPI / Swagger UI |
 
 The create endpoint validates inputs and rejects unknown fields. Required numeric examples: attendance, venue area, entry/exit counts, aggregate entry/exit throughput, on-site staff, trained safety staff, busiest-window arrival share and PA coverage. Event category, crowd profile, weather and readiness flags have documented defaults in the request schema.
 
 Example request:
 
-\`\`\`json
+```json
 {
   "event_name": "Regional sports final",
   "event_type": "sports",
@@ -117,7 +117,7 @@ Example request:
   "accessibility_plan_ready": true,
   "counterflow_expected": false
 }
-\`\`\`
+```
 
 A successful creation returns HTTP 201 and includes an identifier, UTC timestamp, validated input snapshot, score, risk band, factors and recommendations. Invalid values return HTTP 422; missing records return HTTP 404.
 
@@ -146,11 +146,11 @@ Do not expose this installation directly to the internet or shared users. Before
 
 ## Troubleshooting
 
-- **Port already in use:** set \`CRASE_PORT\` in the Compose \`.env\` file to another local port.
-- **Host validation error:** add the requested host name to \`CRASE_ALLOWED_HOSTS\`, or leave it unset for a strictly local installation.
-- **Database cannot be opened:** choose a writable \`CRASE_DATABASE_PATH\`; ensure the container data volume is mounted and writable by UID 10001.
+- **Port already in use:** set `CRASE_PORT` in the Compose `.env` file to another local port.
+- **Host validation error:** add the requested host name to `CRASE_ALLOWED_HOSTS`, or leave it unset for a strictly local installation.
+- **Database cannot be opened:** choose a writable `CRASE_DATABASE_PATH`; ensure the container data volume is mounted and writable by UID 10001.
 - **History appears empty:** confirm that the process is using the same database path and that the volume was not replaced.
-- **API unavailable:** check \`/api/health\`, service logs and the listening port.
+- **API unavailable:** check `/api/health`, service logs and the listening port.
 - **Windows script activation is blocked:** activate the virtual environment using the PowerShell policy allowed by your organization or call its Python executable directly.
 
 ## License
