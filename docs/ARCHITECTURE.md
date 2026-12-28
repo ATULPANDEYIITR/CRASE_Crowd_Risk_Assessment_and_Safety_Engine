@@ -30,7 +30,7 @@ Browser dashboard (HTML / CSS / JavaScript)
 - `src/crase/scenarios.py`: validated what-if transformations and baseline-relative comparison results.
 - `src/crase/repository.py`: SQLite data access with parameterized statements and serialized assessment snapshots.
 - `src/crase/api.py`: application factory, HTTP endpoints, security headers, optional host validation and static asset routing.
-- `src/crase/static/`: accessible form and result dashboard.
+- `src/crase/static/`: accessible form, result dashboard and operational-action register UI (`operations.js` / `operations.css`).
 - `src/crase/operations/schemas.py`: validated corrective-action contracts and workflow states.
 - `src/crase/operations/repository.py`: transactional action persistence, optimistic version checks, due-date aggregation and a separate SHA-256 audit chain.
 - `src/crase/operations/api.py`: action creation, retrieval, filtering, updates, summary and audit endpoints.

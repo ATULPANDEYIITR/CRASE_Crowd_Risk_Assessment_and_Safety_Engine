@@ -13,6 +13,7 @@ CRASE is an explainable crowd-risk screening application for event and venue pla
 - Tracks corrective actions with event/assessment links, accountable operating roles, priorities, due dates and controlled status transitions.
 - Uses version-checked updates to prevent stale action writes and records changes in a separate SHA-256 hash-linked history.
 - Exposes action filters, pagination and operational summary indicators for overdue and urgent open actions.
+- Provides a same-origin operator dashboard to create, review and progress corrective actions.
 - Compares up to eight what-if scenarios against a baseline using bounded attendance, area, throughput, staffing and operating-condition adjustments.
 - Records assessment creation and deletion in a SHA-256 hash-linked audit chain and exposes full-chain integrity verification.
 - Exports up to 5,000 recent assessments as CSV with spreadsheet formula-injection neutralization.

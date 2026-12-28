@@ -60,6 +60,8 @@ Stop the service or take a consistent SQLite backup using SQLite's backup facili
 
 ## Operational action management
 
+The browser dashboard includes an Operational action register below assessment history. Operators can create an action, review the current workload and submit a workflow transition. The server remains authoritative for transition and version checks; refresh the list after a conflict.
+
 Use the action register to track work arising from assessment findings, operational reviews or venue walk-throughs. Create actions with a concise title, operating-role owner, priority and due date. Link the action to an assessment when the event name is identical to the assessment record.
 
 Actions begin in \`open\`. Move them to \`in_progress\` or \`blocked\` as work proceeds. A closure transition is allowed only from \`in_progress\` and requires a resolution note of at least 10 characters. \`closed\` and \`cancelled\` are terminal states. Updates require the latest version number returned by the API; reload the action after an HTTP 409 conflict.
