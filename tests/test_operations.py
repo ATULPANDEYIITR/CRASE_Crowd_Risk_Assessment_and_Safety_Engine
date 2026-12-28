@@ -1,7 +1,5 @@
 """Integration tests for action management, concurrency and audit integrity."""
 
-from datetime import UTC, date, datetime
-
 from src.crase.operations.repository import OperationsRepository
 
 

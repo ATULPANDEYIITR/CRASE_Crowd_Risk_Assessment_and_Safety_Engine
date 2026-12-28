@@ -2,6 +2,14 @@
 
 All notable changes to CRASE are documented here.
 
+## [Unreleased]
+
+### Added
+- Operational corrective-action register with assessment linking, accountable operating roles, priorities, due dates and workflow status transitions.
+- Optimistic concurrency checks and hash-linked audit history for operational-action changes.
+- Filtered/paginated action APIs and overdue/urgent workload summary metrics.
+- Action lifecycle, concurrency, audit and assessment-link integration tests.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

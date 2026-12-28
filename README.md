@@ -10,6 +10,9 @@ CRASE is an explainable crowd-risk screening application for event and venue pla
 - Screens estimated crowd density, peak arrival pressure, nominal exit throughput, staffing, preparedness, weather and selected crowd-movement factors.
 - Returns a bounded score from 0 to 100, risk band, transparent contributing factors and recommended actions.
 - Stores a complete validated input snapshot alongside each result in SQLite.
+- Tracks corrective actions with event/assessment links, accountable operating roles, priorities, due dates and controlled status transitions.
+- Uses version-checked updates to prevent stale action writes and records changes in a separate SHA-256 hash-linked history.
+- Exposes action filters, pagination and operational summary indicators for overdue and urgent open actions.
 - Compares up to eight what-if scenarios against a baseline using bounded attendance, area, throughput, staffing and operating-condition adjustments.
 - Records assessment creation and deletion in a SHA-256 hash-linked audit chain and exposes full-chain integrity verification.
 - Exports up to 5,000 recent assessments as CSV with spreadsheet formula-injection neutralization.
@@ -91,6 +94,12 @@ When setting `CRASE_ALLOWED_HOSTS`, include each hostname users send in the HTTP
 | GET | `/api/v1/assessments?limit=20` | List recent assessments (limit 1–100) |
 | GET | `/api/v1/assessments/{id}` | Retrieve one assessment |
 | POST | `/api/v1/scenarios/compare` | Compare a baseline with up to eight validated stress scenarios |
+| POST | `/api/v1/actions` | Create an operational corrective action |
+| GET | `/api/v1/actions` | Filter and paginate the action register |
+| GET | `/api/v1/actions/{id}` | Retrieve an action |
+| PATCH | `/api/v1/actions/{id}` | Update an action using optimistic version control |
+| GET | `/api/v1/operations/summary` | Summarize action status, overdue and urgent workload |
+| GET | `/api/v1/operations/audit` | Verify and inspect the operational-action hash chain |
 | GET | `/api/v1/audit?limit=50` | Verify and inspect the hash-linked audit history |
 | GET | `/api/v1/exports/assessments.csv?limit=1000` | Export recent assessment records as spreadsheet-safe CSV |
 | DELETE | `/api/v1/assessments/{id}` | Delete one assessment |
@@ -143,6 +152,31 @@ Every successful assessment creation and deletion appends an audit event in the 
 
 `GET /api/v1/exports/assessments.csv?limit=1000` exports up to 5,000 recent records. Text cells beginning with spreadsheet formula characters are prefixed to prevent formula execution when opened in common spreadsheet software. The endpoint reports exported and total record counts in response headers.
 
+### Operational action register
+
+The action register turns identified operational gaps into accountable follow-up work. Actions can be linked to an existing assessment, assigned to an operating role, prioritized and given a due date. Event names must match the linked assessment when an assessment ID is supplied.
+
+Create an action:
+
+\`\`\`json
+{
+  "assessment_id": "optional-assessment-id",
+  "event_name": "Regional sports final",
+  "title": "Validate north entry queue layout",
+  "description": "Confirm the queuing footprint and steward positions.",
+  "owner_role": "safety_lead",
+  "priority": "high",
+  "due_date": "2027-01-15"
+}
+\`\`\`
+
+The initial state is \`open\`. Permitted transitions are \`open → in_progress|blocked|cancelled\`, \`in_progress → blocked|closed|cancelled\`, and \`blocked → in_progress|cancelled\`. Closed and cancelled records are terminal. Closing an action requires a resolution note. Each update must send the current \`expected_version\`; stale writes return HTTP 409 instead of silently overwriting a newer change.
+
+\`GET /api/v1/actions\` accepts \`status\`, \`priority\`, \`assessment_id\`, \`event_name\`, \`limit\` and \`offset\` filters. \`GET /api/v1/operations/summary\` reports workflow counts, overdue open actions and high/critical open actions. The action audit endpoint verifies its own hash chain.
+
+Owner roles are workflow responsibility labels, not authenticated identities or access-control permissions. CRASE still has no built-in user authentication or authorization. The register supports operational follow-up; it does not establish that a venue or event is safe.
+
+
 ## Scoring assumptions and interpretation
 
 The engine is deterministic and the output includes the non-zero scoring factors. Key assumptions:
@@ -158,7 +192,7 @@ The calculation does not represent physical layout, route distances, distributio
 
 ## Architecture
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for components, request flow, persistence and model limits. See [docs/OPERATIONS.md](docs/OPERATIONS.md) for local/container operations, backup and production-readiness tasks.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for components, request flow, persistence and model limits. See [docs/OPERATIONS.md](docs/OPERATIONS.md) for local/container operations, backup and production-readiness tasks. See [docs/OPERATIONAL_ACTIONS.md](docs/OPERATIONAL_ACTIONS.md) for the action workflow and API contract.
 
 ## Security and deployment
 

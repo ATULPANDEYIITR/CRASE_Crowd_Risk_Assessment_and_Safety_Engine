@@ -36,6 +36,11 @@ The native Python process does not load a `.env` file automatically. Export vari
 - `POST /api/v1/scenarios/compare` compares up to eight what-if cases with a validated baseline.
 - `GET /api/v1/audit` verifies the complete SHA-256 audit chain and returns the latest events.
 - `GET /api/v1/exports/assessments.csv?limit=1000` exports up to 5,000 recent assessment rows.
+- `POST /api/v1/actions` creates an operational action; optional `assessment_id` links it to an existing assessment.
+- `GET /api/v1/actions` filters and paginates actions. Filters include `status`, `priority`, `assessment_id` and `event_name`.
+- `PATCH /api/v1/actions/{id}` updates an action using the current `expected_version`; stale updates return HTTP 409.
+- `GET /api/v1/operations/summary` reports action counts, overdue open actions and urgent open actions.
+- `GET /api/v1/operations/audit` verifies action-history integrity.
 - Inspect application logs for startup or database errors. Do not log event attendee lists or sensitive personal information.
 - Confirm the SQLite volume is mounted and writable when records do not persist.
 
@@ -51,3 +56,12 @@ Stop the service or take a consistent SQLite backup using SQLite's backup facili
 - Define who can create, view and delete assessments.
 - Review local crowd-safety requirements and have the model independently assessed before operational reliance.
 - Re-run tests, dependency audit and container build for each release.
+
+
+## Operational action management
+
+Use the action register to track work arising from assessment findings, operational reviews or venue walk-throughs. Create actions with a concise title, operating-role owner, priority and due date. Link the action to an assessment when the event name is identical to the assessment record.
+
+Actions begin in \`open\`. Move them to \`in_progress\` or \`blocked\` as work proceeds. A closure transition is allowed only from \`in_progress\` and requires a resolution note of at least 10 characters. \`closed\` and \`cancelled\` are terminal states. Updates require the latest version number returned by the API; reload the action after an HTTP 409 conflict.
+
+The role field identifies the operating function responsible for the work. It is not a user identity and does not enforce permissions. Until application authentication and authorization are implemented, keep CRASE on loopback or behind a trusted authenticated reverse proxy. The action audit chain is tamper-evident, not immutable against privileged database access.
