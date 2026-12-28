@@ -14,6 +14,7 @@ CRASE is an explainable crowd-risk screening application for event and venue pla
 - Uses version-checked updates to prevent stale action writes and records changes in a separate SHA-256 hash-linked history.
 - Exposes action filters, pagination and operational summary indicators for overdue and urgent open actions.
 - Provides a same-origin operator dashboard to create, review and progress corrective actions.
+- Reports persisted assessment trends, average scores and risk-level distribution across bounded UTC date windows.
 - Compares up to eight what-if scenarios against a baseline using bounded attendance, area, throughput, staffing and operating-condition adjustments.
 - Records assessment creation and deletion in a SHA-256 hash-linked audit chain and exposes full-chain integrity verification.
 - Exports up to 5,000 recent assessments as CSV with spreadsheet formula-injection neutralization.
@@ -101,6 +102,7 @@ When setting `CRASE_ALLOWED_HOSTS`, include each hostname users send in the HTTP
 | PATCH | `/api/v1/actions/{id}` | Update an action using optimistic version control |
 | GET | `/api/v1/operations/summary` | Summarize action status, overdue and urgent workload |
 | GET | `/api/v1/operations/audit` | Verify and inspect the operational-action hash chain |
+| GET | `/api/v1/analytics/overview?days=30` | Aggregate assessment trends for 7–365 UTC days |
 | GET | `/api/v1/audit?limit=50` | Verify and inspect the hash-linked audit history |
 | GET | `/api/v1/exports/assessments.csv?limit=1000` | Export recent assessment records as spreadsheet-safe CSV |
 | DELETE | `/api/v1/assessments/{id}` | Delete one assessment |
@@ -193,7 +195,7 @@ The calculation does not represent physical layout, route distances, distributio
 
 ## Architecture
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for components, request flow, persistence and model limits. See [docs/OPERATIONS.md](docs/OPERATIONS.md) for local/container operations, backup and production-readiness tasks. See [docs/OPERATIONAL_ACTIONS.md](docs/OPERATIONAL_ACTIONS.md) for the action workflow and API contract.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for components, request flow, persistence and model limits. See [docs/OPERATIONS.md](docs/OPERATIONS.md) for local/container operations, backup and production-readiness tasks. See [docs/OPERATIONAL_ACTIONS.md](docs/OPERATIONAL_ACTIONS.md) for the action workflow and API contract. See [docs/ANALYTICS.md](docs/ANALYTICS.md) for reporting definitions and limitations.
 
 ## Security and deployment
 

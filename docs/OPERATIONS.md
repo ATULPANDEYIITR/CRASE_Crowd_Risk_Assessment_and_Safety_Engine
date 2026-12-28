@@ -41,6 +41,7 @@ The native Python process does not load a `.env` file automatically. Export vari
 - `PATCH /api/v1/actions/{id}` updates an action using the current `expected_version`; stale updates return HTTP 409.
 - `GET /api/v1/operations/summary` reports action counts, overdue open actions and urgent open actions.
 - `GET /api/v1/operations/audit` verifies action-history integrity.
+- `GET /api/v1/analytics/overview?days=30` returns assessment totals and daily trend data for 7–365 UTC days.
 - Inspect application logs for startup or database errors. Do not log event attendee lists or sensitive personal information.
 - Confirm the SQLite volume is mounted and writable when records do not persist.
 

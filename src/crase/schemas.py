@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -148,3 +148,25 @@ class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     service: str = "CRASE"
     version: str
+
+
+class DailyAssessmentMetric(BaseModel):
+    """Daily aggregate for persisted screening assessments."""
+
+    day: date
+    total: int = Field(ge=0)
+    average_risk_score: float | None = None
+    high_critical: int = Field(ge=0)
+
+
+class AnalyticsOverview(BaseModel):
+    """Bounded reporting view over the persisted assessment history."""
+
+    window_days: int = Field(ge=1, le=365)
+    start_date: date
+    end_date: date
+    total_assessments: int = Field(ge=0)
+    average_risk_score: float | None = None
+    high_critical_count: int = Field(ge=0)
+    risk_distribution: dict[RiskLevel, int]
+    daily_trend: list[DailyAssessmentMetric]

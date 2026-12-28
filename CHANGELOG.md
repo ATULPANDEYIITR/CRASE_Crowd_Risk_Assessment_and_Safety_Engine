@@ -5,6 +5,7 @@ All notable changes to CRASE are documented here.
 ## [Unreleased]
 
 ### Added
+- Bounded UTC analytics for persisted assessment trends, average scores and risk-level distributions, with empty-date completion for charts.
 - Operational corrective-action register with assessment linking, accountable operating roles, priorities, due dates and workflow status transitions.
 - Optimistic concurrency checks and hash-linked audit history for operational-action changes.
 - Filtered/paginated action APIs and overdue/urgent workload summary metrics.

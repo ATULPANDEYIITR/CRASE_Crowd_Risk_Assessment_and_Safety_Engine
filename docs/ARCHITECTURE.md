@@ -34,6 +34,7 @@ Browser dashboard (HTML / CSS / JavaScript)
 - `src/crase/operations/schemas.py`: validated corrective-action contracts and workflow states.
 - `src/crase/operations/repository.py`: transactional action persistence, optimistic version checks, due-date aggregation and a separate SHA-256 audit chain.
 - `src/crase/operations/api.py`: action creation, retrieval, filtering, updates, summary and audit endpoints.
+- `AssessmentRepository.analytics()`: bounded SQL aggregates over persisted assessment rows; the analytics endpoint returns UTC daily counts and risk distributions.
 - `tests/`: engine, API, application-entry and persistence coverage.
 
 ## Request lifecycle
@@ -47,6 +48,7 @@ Browser dashboard (HTML / CSS / JavaScript)
 7. Scenario analysis applies bounded multipliers to a validated baseline and evaluates each derived request without persisting a new assessment.
 8. Operational actions can reference an assessment, must match its event name, and move through an explicit state-transition map. Version checks reject stale updates.
 9. Action creation and updates append a canonical-JSON SHA-256 event to a separate hash-linked operational history.
+10. Analytics queries aggregate persisted assessment columns over an explicit UTC date window. Empty dates are returned as zero-count points; no synthetic assessments are created.
 
 ## Persistence
 

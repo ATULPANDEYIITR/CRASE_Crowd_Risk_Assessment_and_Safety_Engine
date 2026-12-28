@@ -20,6 +20,7 @@ from src.crase.operations.api import create_operations_router
 from src.crase.repository import AssessmentRepository
 from src.crase.scenarios import compare_scenarios
 from src.crase.schemas import (
+    AnalyticsOverview,
     AssessmentList,
     AssessmentRequest,
     AssessmentResult,
@@ -178,6 +179,19 @@ def create_app(repository: AssessmentRepository | None = None) -> FastAPI:
                 "X-Total-Records": str(total),
             },
         )
+
+    @application.get(
+        "/api/v1/analytics/overview",
+        response_model=AnalyticsOverview,
+        tags=["analytics"],
+    )
+    def analytics_overview(
+        days: int = Query(default=30, ge=7, le=365),
+        store: AssessmentRepository = Depends(get_repository),
+    ) -> AnalyticsOverview:
+        """Summarize persisted assessments over a bounded UTC date window."""
+
+        return AnalyticsOverview.model_validate(store.analytics(days=days))
 
     @application.get(
         "/api/v1/audit",
