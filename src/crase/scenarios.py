@@ -14,7 +14,6 @@ from src.crase.schemas import (
     ScenarioResult,
 )
 
-
 SCREENING_NOTE = (
     "Scenarios are deterministic what-if calculations based only on the supplied baseline "
     "and multipliers. They are not forecasts, probability estimates or evacuation simulations."

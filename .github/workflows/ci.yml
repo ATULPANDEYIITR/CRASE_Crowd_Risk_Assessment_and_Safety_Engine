@@ -37,8 +37,6 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
       - name: Run tests
         run: python -m pytest
-      - name: Diagnose import-order fixes
-        run: ruff check --select I001 --fix --diff . || true
       - name: Lint
         run: ruff check .
       - name: Compile Python sources
