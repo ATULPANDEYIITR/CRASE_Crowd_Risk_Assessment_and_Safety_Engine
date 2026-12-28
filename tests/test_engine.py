@@ -1,7 +1,7 @@
 """Unit tests for deterministic crowd-risk scoring."""
 
-from pydantic import ValidationError
 import pytest
+from pydantic import ValidationError
 
 from src.crase.engine import evaluate_assessment
 from src.crase.schemas import AssessmentRequest
