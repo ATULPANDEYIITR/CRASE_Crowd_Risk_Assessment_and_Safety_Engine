@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from src.crase import __version__
 from src.crase.engine import evaluate_assessment
+from src.crase.operations.api import create_operations_router
 from src.crase.repository import AssessmentRepository
 from src.crase.scenarios import compare_scenarios
 from src.crase.schemas import (
@@ -62,6 +63,7 @@ def create_app(repository: AssessmentRepository | None = None) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     application.state.repository = store
+    application.include_router(create_operations_router(store.database_path))
 
     allowed_hosts = [
         host.strip()
