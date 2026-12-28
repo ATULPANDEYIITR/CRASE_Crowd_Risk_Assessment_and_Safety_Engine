@@ -1,8 +1,7 @@
 """Shared isolated API fixtures."""
 
-from fastapi.testclient import TestClient
 import pytest
-
+from fastapi.testclient import TestClient
 from src.crase.api import create_app
 from src.crase.repository import AssessmentRepository
 

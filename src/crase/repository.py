@@ -7,7 +7,7 @@ import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -194,3 +194,87 @@ class AssessmentRepository:
             )
 
         return list(reversed(events[-limit:])), len(rows), expected_previous, verified
+
+
+    def analytics(self, days: int = 30) -> dict[str, Any]:
+        """Aggregate persisted assessments into a bounded UTC reporting window."""
+
+        if not 1 <= days <= 365:
+            raise ValueError("days must be between 1 and 365")
+
+        end_date = datetime.now(UTC).date()
+        start_date = end_date - timedelta(days=days - 1)
+        window_start = f"{start_date.isoformat()}T00:00:00+00:00"
+        window_end = f"{(end_date + timedelta(days=1)).isoformat()}T00:00:00+00:00"
+
+        with self._connection() as connection:
+            totals = connection.execute(
+                """SELECT COUNT(*) AS total,
+                          AVG(risk_score) AS average_score,
+                          SUM(CASE WHEN risk_level IN ('high', 'critical')
+                                   THEN 1 ELSE 0 END) AS high_critical
+                   FROM assessments
+                   WHERE created_at >= ? AND created_at < ?""",
+                (window_start, window_end),
+            ).fetchone()
+            distribution_rows = connection.execute(
+                """SELECT risk_level, COUNT(*) AS total
+                   FROM assessments
+                   WHERE created_at >= ? AND created_at < ?
+                   GROUP BY risk_level""",
+                (window_start, window_end),
+            ).fetchall()
+            daily_rows = connection.execute(
+                """SELECT substr(created_at, 1, 10) AS day,
+                          COUNT(*) AS total,
+                          AVG(risk_score) AS average_score,
+                          SUM(CASE WHEN risk_level IN ('high', 'critical')
+                                   THEN 1 ELSE 0 END) AS high_critical
+                   FROM assessments
+                   WHERE created_at >= ? AND created_at < ?
+                   GROUP BY substr(created_at, 1, 10)
+                   ORDER BY day ASC""",
+                (window_start, window_end),
+            ).fetchall()
+
+        distribution = {
+            "low": 0,
+            "guarded": 0,
+            "high": 0,
+            "critical": 0,
+        }
+        distribution.update(
+            {row["risk_level"]: row["total"] for row in distribution_rows}
+        )
+        daily_by_date = {row["day"]: row for row in daily_rows}
+        daily_trend = []
+        for offset in range(days):
+            day = (start_date + timedelta(days=offset)).isoformat()
+            row = daily_by_date.get(day)
+            daily_trend.append(
+                {
+                    "day": day,
+                    "total": row["total"] if row else 0,
+                    "average_risk_score": (
+                        round(float(row["average_score"]), 1)
+                        if row and row["average_score"] is not None
+                        else None
+                    ),
+                    "high_critical": row["high_critical"] if row else 0,
+                }
+            )
+
+        return {
+            "window_days": days,
+            "start_date": start_date,
+            "end_date": end_date,
+            "total_assessments": totals["total"],
+            "average_risk_score": (
+                round(float(totals["average_score"]), 1)
+                if totals["average_score"] is not None
+                else None
+            ),
+            "high_critical_count": totals["high_critical"] or 0,
+            "risk_distribution": distribution,
+            "daily_trend": daily_trend,
+        }

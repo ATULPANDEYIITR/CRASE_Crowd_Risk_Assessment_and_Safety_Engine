@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -24,9 +24,9 @@ jobs:
         python-version: ["3.12", "3.13"]
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -42,7 +42,7 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall -q main.py src tests
       - name: Check browser JavaScript syntax
-        run: node --check src/crase/static/app.js && node --check src/crase/static/advanced.js
+        run: node --check src/crase/static/app.js && node --check src/crase/static/advanced.js && node --check src/crase/static/operations.js && node --check src/crase/static/analytics.js
       - name: Audit runtime dependencies
         run: pip-audit -r requirements.txt
 
@@ -51,6 +51,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Build image
         run: docker build --tag crase:test .
